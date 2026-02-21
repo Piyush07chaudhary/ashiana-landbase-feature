@@ -30,6 +30,8 @@ import {
   DarkMode as DarkModeIcon,
 } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
+import AboutModal from './AboutModal';
 import { useTheme } from '@/context/ThemeContext';
 import EMICalculator from '@/components/ui/EMICalculator';
 
@@ -43,6 +45,7 @@ const navItems = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [emiOpen, setEmiOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const { mode, toggleTheme } = useTheme();
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
@@ -119,7 +122,7 @@ export default function Navbar() {
         position="sticky"
         elevation={0}
         sx={{
-          backgroundColor: mode === 'light' ? 'rgba(255, 248, 220, 0.9)' : 'rgba(18, 18, 18, 0.9)',
+          backgroundColor: 'rgba(30, 30, 30, 0.92)', // lighter black
           backdropFilter: 'blur(10px)',
           borderBottom: 1,
           borderColor: 'divider',
@@ -133,26 +136,15 @@ export default function Navbar() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <Link href="/" style={{ textDecoration: 'none' }}>
-                <Typography
-                  variant="h5"
-                  sx={{
-                    fontWeight: 700,
-                    background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Ashiana Landbase
-                </Typography>
+              <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+                <Image src="/logo.jpg" alt="Ashiana Landbase Logo" width={64} height={64} style={{ borderRadius: 12 }} />
               </Link>
             </motion.div>
 
             {/* Desktop Navigation */}
             {!isMobile && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+
                 {navItems.map((item, index) => (
                   <motion.div
                     key={item.label}
@@ -165,10 +157,16 @@ export default function Navbar() {
                       href={item.href}
                       startIcon={item.icon}
                       sx={{
-                        color: 'text.primary',
+                        color: '#fff',
+                        fontWeight: 600,
+                        fontSize: '1.05rem',
+                        px: 2.5,
+                        py: 1,
+                        borderRadius: 2,
+                        backgroundColor: 'rgba(218,165,32,0.08)',
                         '&:hover': {
-                          backgroundColor: 'primary.main',
-                          color: 'primary.contrastText',
+                          backgroundColor: 'rgba(218,165,32,0.18)',
+                          color: '#FFD700',
                         },
                       }}
                     >
@@ -177,7 +175,36 @@ export default function Navbar() {
                   </motion.div>
                 ))}
 
-                {/* EMI Calculator Button */}
+                {/* About Us Button */}
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.35 }}
+                >
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    sx={{
+                      ml: 1,
+                      borderRadius: 2,
+                      fontWeight: 600,
+                      fontSize: '1.05rem',
+                      px: 2.5,
+                      py: 1,
+                      backgroundColor: 'rgba(218,165,32,0.08)',
+                      color: '#fff',
+                      boxShadow: '0 4px 12px rgba(218,165,32,0.10)',
+                      '&:hover': {
+                        backgroundColor: 'rgba(218,165,32,0.18)',
+                        color: '#FFD700',
+                      },
+                    }}
+                    onClick={() => setAboutOpen(true)}
+                  >
+                    About Us
+                  </Button>
+                </motion.div>
+
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -203,31 +230,29 @@ export default function Navbar() {
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: 0.5 }}
                 >
-                  <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>
-                    <IconButton
-                      onClick={toggleTheme}
-                      sx={{
-                        ml: 1,
-                        backgroundColor: mode === 'light' ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.1)',
-                        '&:hover': {
-                          backgroundColor: 'primary.main',
-                          color: 'primary.contrastText',
-                        },
-                      }}
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={mode}
-                          initial={{ rotate: -90, opacity: 0 }}
-                          animate={{ rotate: 0, opacity: 1 }}
-                          exit={{ rotate: 90, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
-                        </motion.div>
-                      </AnimatePresence>
-                    </IconButton>
-                  </Tooltip>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    sx={{
+                      ml: 1,
+                      borderRadius: 2,
+                      fontWeight: 600,
+                      fontSize: '1.05rem',
+                      px: 2.5,
+                      py: 1,
+                      backgroundColor: 'rgba(218,165,32,0.08)',
+                      color: '#fff',
+                      boxShadow: '0 4px 12px rgba(218,165,32,0.10)',
+                      minWidth: 48,
+                      '&:hover': {
+                        backgroundColor: 'rgba(218,165,32,0.18)',
+                        color: '#FFD700',
+                      },
+                    }}
+                    onClick={toggleTheme}
+                  >
+                    {mode === 'light' ? <DarkModeIcon /> : <LightModeIcon />}
+                  </Button>
                 </motion.div>
               </Box>
             )}

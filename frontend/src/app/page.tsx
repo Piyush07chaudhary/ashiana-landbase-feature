@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useTheme } from '@/context/ThemeContext';
+import { AnimatePresence } from 'framer-motion';
 import {
   Box,
   Container,
@@ -19,12 +21,14 @@ import {
   KeyboardArrowUp,
   Search,
 } from '@mui/icons-material';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import Image from 'next/image';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import PropertyCard from '@/components/ui/PropertyCard';
 import PropertyFiltersComponent from '@/components/ui/PropertyFilters';
 import ProjectCard from '@/components/ui/ProjectCard';
+import HorizontalScroll from '@/components/ui/HorizontalScroll';
 import RequestForm from '@/components/ui/RequestForm';
 import { mockProperties, mockUpcomingProjects } from '@/data/mockData';
 import { PropertyFilters, Property, FlatDetails, HouseDetails, VillaDetails, FarmhouseDetails, LandDetails } from '@/types/property';
@@ -149,48 +153,110 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Hero slideshow images
+  const heroImages = [
+    '/hero1.jpg',
+    '/hero2.jpg',
+    '/hero3.webp',
+    '/hero4.webp',
+    '/hero5.webp',
+    '/hero6.webp', // fix: use hero6.webp instead of .avif if .webp exists
+    '/hero7.avif',
+  ];
+  const [heroIndex, setHeroIndex] = useState(0);
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
+
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Navbar />
 
-      {/* Hero Section */}
+      {/* Hero Section with Slideshow */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, rgba(176, 101, 0, 0.1) 0%, rgba(218, 165, 32, 0.1) 100%)',
-          py: { xs: 8, md: 12 },
+          minHeight: { xs: 420, md: 600 },
           position: 'relative',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           overflow: 'hidden',
         }}
       >
-        <Container maxWidth="xl">
+        {/* Slideshow Images */}
+        {heroImages.map((img, idx) => (
+          <motion.div
+            key={img}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: idx === heroIndex ? 1 : 0 }}
+            transition={{ duration: 1 }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              zIndex: 1,
+              pointerEvents: 'none',
+            }}
+          >
+            <Image
+              src={img}
+              alt={`Hero ${idx + 1}`}
+              fill
+              style={{ objectFit: 'cover' }}
+              priority={idx === 0}
+              sizes="100vw"
+            />
+          </motion.div>
+        ))}
+        {/* Golden Overlay */}
+        <Box
+          sx={{
+            position: 'absolute',
+            inset: 0,
+            background: 'linear-gradient(135deg, rgba(218,165,32,0.25) 0%, rgba(176,101,0,0.18) 100%)',
+            zIndex: 2,
+            pointerEvents: 'none',
+          }}
+        />
+        {/* Hero Content */}
+        <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 3 }}>
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <Box sx={{ textAlign: 'center', maxWidth: 800, mx: 'auto' }}>
+            <Box sx={{ textAlign: 'center', maxWidth: 900, mx: 'auto', color: '#222' }}>
               <Typography
-                variant="h2"
+                variant="h1"
                 sx={{
-                  fontWeight: 800,
+                  fontWeight: 900,
                   mb: 2,
-                  fontSize: { xs: '2.5rem', md: '3.5rem' },
-                  background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
-                  backgroundClip: 'text',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
+                  fontSize: { xs: '2.8rem', md: '4rem' },
+                  color: '#222',
+                  letterSpacing: 2,
+                  textShadow: '0 2px 16px #fff, 0 2px 16px #FFD700',
+                  background: 'none',
                 }}
               >
-                Find Your Dream Property
+                ASHIANA LANDBASE
               </Typography>
               <Typography
                 variant="h5"
-                color="text.secondary"
-                sx={{ mb: 4, fontWeight: 400 }}
+                sx={{
+                  mb: 3,
+                  color: '#333',
+                  fontWeight: 500,
+                  textShadow: '0 2px 8px #fff, 0 2px 8px #FFD700',
+                }}
               >
-                Discover premium residential and commercial properties across India
+                Trusted Real Estate Agency & Consultancy. Collaboration with developers & investors for long-term value.
               </Typography>
-              <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap', mb: 2 }}>
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                   <Button
                     variant="contained"
@@ -201,7 +267,15 @@ export default function Home() {
                       px: 4,
                       py: 1.5,
                       fontSize: '1.1rem',
+                      borderRadius: 2,
+                      fontWeight: 700,
                       background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                      color: '#fff',
+                      boxShadow: '0 4px 16px 0 rgba(218,165,32,0.18)',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #DAA520 0%, #B06500 100%)',
+                        color: '#fff',
+                      },
                     }}
                   >
                     Explore Properties
@@ -216,42 +290,37 @@ export default function Home() {
                       px: 4,
                       py: 1.5,
                       fontSize: '1.1rem',
-                      borderWidth: 2,
+                      borderRadius: 2,
+                      fontWeight: 700,
+                      color: '#B06500',
+                      borderColor: '#DAA520',
+                      background: 'rgba(255,255,255,0.85)',
+                      boxShadow: '0 4px 16px 0 rgba(218,165,32,0.10)',
+                      '&:hover': {
+                        background: 'linear-gradient(135deg, #FFD700 0%, #B06500 100%)',
+                        color: '#fff',
+                        borderColor: '#B06500',
+                      },
                     }}
                   >
                     Contact Us
                   </Button>
                 </motion.div>
               </Box>
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  color: '#444',
+                  fontWeight: 400,
+                  mt: 2,
+                  textShadow: '0 2px 8px #fff, 0 2px 8px #FFD700',
+                }}
+              >
+                Building trust, transparency, and investor confidence since 2014.
+              </Typography>
             </Box>
           </motion.div>
         </Container>
-
-        {/* Decorative elements */}
-        <Box
-          sx={{
-            position: 'absolute',
-            top: -100,
-            right: -100,
-            width: 300,
-            height: 300,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, rgba(176, 101, 0, 0.1) 0%, rgba(218, 165, 32, 0.1) 100%)',
-            filter: 'blur(60px)',
-          }}
-        />
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: -50,
-            left: -50,
-            width: 200,
-            height: 200,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, rgba(218, 165, 32, 0.1) 0%, rgba(176, 101, 0, 0.1) 100%)',
-            filter: 'blur(40px)',
-          }}
-        />
       </Box>
 
       {/* Properties Section */}
@@ -382,19 +451,43 @@ export default function Home() {
             </Typography>
           </motion.div>
 
-          <Grid container spacing={3}>
-            {mockUpcomingProjects.map((project) => (
-              <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={project.id}>
-                <ProjectCard project={project} />
-              </Grid>
-            ))}
-          </Grid>
+          <Box sx={{ position: 'relative', width: '100%', mt: 4 }}>
+            <HorizontalScroll cardWidth={340} gap={24}>
+              {mockUpcomingProjects.map((project) => (
+                <Box
+                  key={project.id}
+                  sx={{
+                    minWidth: { xs: 260, sm: 320, md: 340 },
+                    maxWidth: 340,
+                    flex: '0 0 auto',
+                    transition: 'transform 0.4s cubic-bezier(.4,2,.6,1)',
+                    '&:hover': {
+                      boxShadow: 6,
+                      transform: 'scale(1.04)',
+                      border: '2px solid',
+                      borderColor: 'secondary.main',
+                    },
+                    borderRadius: 4,
+                    mx: 0,
+                  }}
+                >
+                  <ProjectCard project={project} />
+                </Box>
+              ))}
+            </HorizontalScroll>
+          </Box>
         </Container>
       </Box>
 
       {/* Contact Form Section */}
       <Box id="contact" sx={{ py: { xs: 6, md: 10 } }}>
         <Container maxWidth="md">
+          <Box sx={{ mb: 3, textAlign: 'center' }}>
+
+            <Typography variant="body1" color="text.secondary">
+              We work closely with developers and investors to help you achieve your real estate goals. Let’s collaborate!
+            </Typography>
+          </Box>
           <RequestForm />
         </Container>
       </Box>
