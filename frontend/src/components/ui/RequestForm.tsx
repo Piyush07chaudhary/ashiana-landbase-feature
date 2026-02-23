@@ -58,6 +58,7 @@ const propertyTypes: { value: PropertyType; label: string }[] = [
   { value: 'land', label: 'Land / Plot' },
 ];
 
+
 export default function RequestForm() {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [errors, setErrors] = useState<Partial<FormData>>({});
@@ -185,6 +186,7 @@ export default function RequestForm() {
             <ToggleButton value="buy">I Want to Buy</ToggleButton>
             <ToggleButton value="sell">I Want to Sell</ToggleButton>
             <ToggleButton value="rent">I Want to Rent</ToggleButton>
+            <ToggleButton value="collaborate">I Want to Collaborate</ToggleButton>
           </ToggleButtonGroup>
         </Box>
 
@@ -245,10 +247,10 @@ export default function RequestForm() {
 
           {/* Preferred Location */}
           <FormControl fullWidth error={!!errors.preferredLocation}>
-            <InputLabel>Preferred Location</InputLabel>
+            <InputLabel>{['sell', 'collaborate'].includes(formData.requestType) ? 'Location' : 'Preferred Location'}</InputLabel>
             <Select
               value={formData.preferredLocation}
-              label="Preferred Location"
+              label={['sell', 'collaborate'].includes(formData.requestType) ? 'Location' : 'Preferred Location'}
               onChange={(e) => handleChange('preferredLocation', e.target.value)}
               startAdornment={
                 <InputAdornment position="start">

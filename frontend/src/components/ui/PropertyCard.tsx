@@ -23,7 +23,14 @@ import {
   Schedule,
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
-import { Property, FlatDetails, HouseDetails, VillaDetails, FarmhouseDetails, LandDetails } from '@/types/property';
+import {
+  Property,
+  FlatDetails,
+  HouseDetails,
+  VillaDetails,
+  FarmhouseDetails,
+  LandDetails,
+} from '@/types/property';
 
 interface PropertyCardProps {
   property: Property;
@@ -31,120 +38,155 @@ interface PropertyCardProps {
   isFavorite?: boolean;
 }
 
-export default function PropertyCard({ property, onFavorite, isFavorite = false }: PropertyCardProps) {
+const CARD_MIN_HEIGHT = 440;
+const IMAGE_HEIGHT = 220;
+
+export default function PropertyCard({
+  property,
+  onFavorite,
+  isFavorite = false,
+}: PropertyCardProps) {
   const formatPrice = (price: number, unit: string): string => {
     if (unit === 'per-month') {
-      if (price >= 100000) {
-        return `₹${(price / 100000).toFixed(1)}L/mo`;
-      }
+      if (price >= 100000) return `₹${(price / 100000).toFixed(1)}L/mo`;
       return `₹${price.toLocaleString('en-IN')}/mo`;
     }
-    
-    if (price >= 10000000) {
-      return `₹${(price / 10000000).toFixed(2)} Cr`;
-    } else if (price >= 100000) {
-      return `₹${(price / 100000).toFixed(2)} L`;
-    }
+    if (price >= 10000000) return `₹${(price / 10000000).toFixed(2)} Cr`;
+    if (price >= 100000) return `₹${(price / 100000).toFixed(2)} L`;
     return `₹${price.toLocaleString('en-IN')}`;
   };
 
   const getPropertyTypeLabel = (): string => {
     switch (property.propertyType) {
       case 'flat':
-        const flatDetails = property.details as FlatDetails;
-        return flatDetails.bhkType.toUpperCase();
+        return (property.details as FlatDetails).bhkType.toUpperCase();
       case 'house':
-        const houseDetails = property.details as HouseDetails;
-        return `${houseDetails.storeys} Storey House`;
+        return `${(property.details as HouseDetails).storeys} Storey House`;
       case 'villa':
         return 'Villa';
       case 'farmhouse':
         return 'Farmhouse';
-      case 'land':
-        const landDetails = property.details as LandDetails;
-        return `${landDetails.landType.charAt(0).toUpperCase() + landDetails.landType.slice(1)} Land`;
+      case 'land': {
+        const l = (property.details as LandDetails).landType;
+        return `${l.charAt(0).toUpperCase() + l.slice(1)} Land`;
+      }
       default:
         return property.propertyType;
     }
   };
 
-  const getPropertyFeatures = () => {
-    const features: { icon: React.ReactNode; label: string }[] = [];
-    
+  const getPropertyFeatures = (): { icon: React.ReactNode; label: string }[] => {
     switch (property.propertyType) {
-      case 'flat':
-        const flatDetails = property.details as FlatDetails;
-        features.push({ icon: <Bed sx={{ fontSize: 18 }} />, label: flatDetails.bhkType.toUpperCase() });
-        features.push({ icon: <SquareFoot sx={{ fontSize: 18 }} />, label: `${property.area} sqft` });
-        break;
-      case 'house':
-        const houseDetails = property.details as HouseDetails;
-        features.push({ icon: <Bed sx={{ fontSize: 18 }} />, label: `${houseDetails.bedrooms} Beds` });
-        features.push({ icon: <Bathtub sx={{ fontSize: 18 }} />, label: `${houseDetails.bathrooms} Baths` });
-        features.push({ icon: <DirectionsCar sx={{ fontSize: 18 }} />, label: `${houseDetails.parking} Parking` });
-        break;
-      case 'villa':
-        const villaDetails = property.details as VillaDetails;
-        features.push({ icon: <Bed sx={{ fontSize: 18 }} />, label: `${villaDetails.bedrooms} Beds` });
-        features.push({ icon: <Bathtub sx={{ fontSize: 18 }} />, label: `${villaDetails.bathrooms} Baths` });
-        features.push({ icon: <SquareFoot sx={{ fontSize: 18 }} />, label: `${property.area} sqft` });
-        break;
-      case 'farmhouse':
-        const farmhouseDetails = property.details as FarmhouseDetails;
-        features.push({ icon: <Bed sx={{ fontSize: 18 }} />, label: `${farmhouseDetails.bedrooms} Beds` });
-        features.push({ icon: <SquareFoot sx={{ fontSize: 18 }} />, label: `${(property.area / 43560).toFixed(1)} Acres` });
-        break;
-      case 'land':
-        const landDetails = property.details as LandDetails;
-        features.push({ icon: <SquareFoot sx={{ fontSize: 18 }} />, label: `${landDetails.plotSize} ${landDetails.plotUnit}` });
-        break;
+      case 'flat': {
+        const d = property.details as FlatDetails;
+        return [
+          { icon: <Bed sx={{ fontSize: 17 }} />, label: d.bhkType.toUpperCase() },
+          { icon: <SquareFoot sx={{ fontSize: 17 }} />, label: `${property.area} sqft` },
+        ];
+      }
+      case 'house': {
+        const d = property.details as HouseDetails;
+        return [
+          { icon: <Bed sx={{ fontSize: 17 }} />, label: `${d.bedrooms} Beds` },
+          { icon: <Bathtub sx={{ fontSize: 17 }} />, label: `${d.bathrooms} Baths` },
+          { icon: <DirectionsCar sx={{ fontSize: 17 }} />, label: `${d.parking} Parking` },
+        ];
+      }
+      case 'villa': {
+        const d = property.details as VillaDetails;
+        return [
+          { icon: <Bed sx={{ fontSize: 17 }} />, label: `${d.bedrooms} Beds` },
+          { icon: <Bathtub sx={{ fontSize: 17 }} />, label: `${d.bathrooms} Baths` },
+          { icon: <SquareFoot sx={{ fontSize: 17 }} />, label: `${property.area} sqft` },
+        ];
+      }
+      case 'farmhouse': {
+        const d = property.details as FarmhouseDetails;
+        return [
+          { icon: <Bed sx={{ fontSize: 17 }} />, label: `${d.bedrooms} Beds` },
+          {
+            icon: <SquareFoot sx={{ fontSize: 17 }} />,
+            label: `${(property.area / 43560).toFixed(1)} Acres`,
+          },
+        ];
+      }
+      case 'land': {
+        const d = property.details as LandDetails;
+        return [
+          { icon: <SquareFoot sx={{ fontSize: 17 }} />, label: `${d.plotSize} ${d.plotUnit}` },
+        ];
+      }
+      default:
+        return [];
     }
-    
-    return features;
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      viewport={{ once: true }}
+      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+      viewport={{ once: true, margin: '-50px' }}
+      style={{ height: '100%' }}
     >
       <Card
         sx={{
           height: '100%',
+          minHeight: CARD_MIN_HEIGHT,
           display: 'flex',
           flexDirection: 'column',
           position: 'relative',
           cursor: 'pointer',
+          borderRadius: 3,
+          overflow: 'hidden',
+          transition: 'box-shadow 0.3s ease, transform 0.3s ease',
+          '&:hover': {
+            transform: 'translateY(-6px)',
+            boxShadow: '0 20px 50px rgba(176,101,0,0.15)',
+          },
         }}
       >
-        {/* Image Section */}
-        <Box sx={{ position: 'relative' }}>
+        {/* Image Section — fixed height */}
+        <Box sx={{ position: 'relative', flexShrink: 0, height: IMAGE_HEIGHT }}>
           <CardMedia
             component="div"
             sx={{
-              height: 200,
-              background: 'linear-gradient(135deg, rgba(176, 101, 0, 0.3) 0%, rgba(218, 165, 32, 0.3) 100%)',
+              height: IMAGE_HEIGHT,
+              background:
+                'linear-gradient(135deg, rgba(176,101,0,0.25) 0%, rgba(218,165,32,0.25) 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
-            <Typography variant="h6" color="text.secondary">
+            {/* Subtle diagonal pattern overlay */}
+            <Box
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage:
+                  'repeating-linear-gradient(45deg, rgba(218,165,32,0.04) 0, rgba(218,165,32,0.04) 1px, transparent 0, transparent 50%)',
+                backgroundSize: '12px 12px',
+              }}
+            />
+            <Typography variant="h6" color="text.secondary" sx={{ opacity: 0.5, zIndex: 1 }}>
               Property Image
             </Typography>
           </CardMedia>
 
-          {/* Badges */}
-          <Box sx={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 1 }}>
+          {/* Listing + Featured badges */}
+          <Box sx={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 0.75 }}>
             <Chip
               label={property.listingType === 'buy' ? 'For Sale' : 'For Rent'}
               size="small"
               sx={{
-                backgroundColor: property.listingType === 'buy' ? 'primary.main' : 'secondary.main',
+                backgroundColor: property.listingType === 'buy' ? '#B06500' : '#DAA520',
                 color: 'white',
-                fontWeight: 600,
+                fontWeight: 700,
+                fontSize: '0.72rem',
+                letterSpacing: 0.4,
               }}
             />
             {property.featured && (
@@ -152,9 +194,10 @@ export default function PropertyCard({ property, onFavorite, isFavorite = false 
                 label="Featured"
                 size="small"
                 sx={{
-                  backgroundColor: 'secondary.main',
+                  backgroundColor: 'rgba(218,165,32,0.92)',
                   color: 'white',
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  fontSize: '0.72rem',
                 }}
               />
             )}
@@ -170,16 +213,18 @@ export default function PropertyCard({ property, onFavorite, isFavorite = false 
               position: 'absolute',
               top: 8,
               right: 8,
-              backgroundColor: 'rgba(255,255,255,0.9)',
-              '&:hover': {
-                backgroundColor: 'rgba(255,255,255,1)',
-              },
+              backgroundColor: 'rgba(255,255,255,0.92)',
+              backdropFilter: 'blur(4px)',
+              width: 36,
+              height: 36,
+              '&:hover': { backgroundColor: 'rgba(255,255,255,1)', transform: 'scale(1.1)' },
+              transition: 'all 0.2s ease',
             }}
           >
             {isFavorite ? (
-              <Favorite sx={{ color: 'error.main' }} />
+              <Favorite sx={{ color: '#e53935', fontSize: 18 }} />
             ) : (
-              <FavoriteBorder />
+              <FavoriteBorder sx={{ fontSize: 18 }} />
             )}
           </IconButton>
 
@@ -192,45 +237,65 @@ export default function PropertyCard({ property, onFavorite, isFavorite = false 
               display: 'flex',
               alignItems: 'center',
               gap: 0.5,
-              backgroundColor: property.readyToMove ? 'success.main' : 'warning.main',
+              backgroundColor: property.readyToMove
+                ? 'rgba(46,125,50,0.9)'
+                : 'rgba(237,108,2,0.9)',
+              backdropFilter: 'blur(4px)',
               color: 'white',
               px: 1.5,
-              py: 0.5,
-              borderRadius: 1,
+              py: 0.4,
+              borderRadius: 1.5,
             }}
           >
             {property.readyToMove ? (
-              <CheckCircle sx={{ fontSize: 16 }} />
+              <CheckCircle sx={{ fontSize: 14 }} />
             ) : (
-              <Schedule sx={{ fontSize: 16 }} />
+              <Schedule sx={{ fontSize: 14 }} />
             )}
-            <Typography variant="caption" fontWeight={600}>
+            <Typography variant="caption" fontWeight={700} sx={{ fontSize: '0.7rem' }}>
               {property.readyToMove ? 'Ready to Move' : 'Under Construction'}
             </Typography>
           </Box>
         </Box>
 
-        {/* Content Section */}
-        <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-          {/* Property Type */}
+        {/* Content Section — grows to fill remaining card height */}
+        <CardContent
+          sx={{
+            flexGrow: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            p: 2.5,
+            '&:last-child': { pb: 2.5 },
+          }}
+        >
+          {/* Property Type chip */}
           <Chip
             label={getPropertyTypeLabel()}
             size="small"
             variant="outlined"
-            sx={{ alignSelf: 'flex-start', mb: 1 }}
+            sx={{
+              alignSelf: 'flex-start',
+              mb: 1.5,
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              borderColor: 'primary.main',
+              color: 'primary.main',
+            }}
           />
 
-          {/* Title */}
+          {/* Title — always 2 lines */}
           <Typography
             variant="h6"
             sx={{
-              fontWeight: 600,
+              fontWeight: 700,
               mb: 1,
+              fontSize: '1rem',
+              lineHeight: 1.45,
               overflow: 'hidden',
-              textOverflow: 'ellipsis',
               display: '-webkit-box',
               WebkitLineClamp: 2,
               WebkitBoxOrient: 'vertical',
+              minHeight: '2.9em', // reserves space for exactly 2 lines
             }}
           >
             {property.title}
@@ -238,36 +303,78 @@ export default function PropertyCard({ property, onFavorite, isFavorite = false 
 
           {/* Location */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
-            <LocationOn sx={{ fontSize: 18, color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">
+            <LocationOn sx={{ fontSize: 16, color: 'text.secondary' }} />
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
               {property.location}, {property.city}
             </Typography>
           </Box>
 
-          {/* Features */}
-          <Box sx={{ display: 'flex', gap: 2, mb: 2, flexWrap: 'wrap' }}>
-            {getPropertyFeatures().map((feature, index) => (
-              <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <Box sx={{ color: 'primary.main' }}>{feature.icon}</Box>
-                <Typography variant="body2" color="text.secondary">
+          {/* Features — fixed height row */}
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 1.5,
+              mb: 2.5,
+              flexWrap: 'wrap',
+              minHeight: 28,
+            }}
+          >
+            {getPropertyFeatures().map((feature, i) => (
+              <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                <Box sx={{ color: 'primary.main', display: 'flex' }}>{feature.icon}</Box>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.82rem' }}>
                   {feature.label}
                 </Typography>
               </Box>
             ))}
           </Box>
 
-          {/* Price & Actions */}
-          <Box sx={{ mt: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          {/* Price & CTA — pinned to bottom */}
+          <Box
+            sx={{
+              mt: 'auto',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              pt: 1.5,
+              borderTop: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
             <Typography
               variant="h5"
               sx={{
-                fontWeight: 700,
-                color: 'primary.main',
+                fontWeight: 800,
+                fontSize: '1.2rem',
+                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
               }}
             >
               {formatPrice(property.price, property.priceUnit)}
             </Typography>
-            <Button variant="contained" size="small">
+            <Button
+              variant="contained"
+              size="small"
+              sx={{
+                borderRadius: 2,
+                px: 2,
+                py: 0.75,
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                '&:hover': { background: 'linear-gradient(135deg, #8A4F00 0%, #B8860B 100%)' },
+              }}
+            >
               View Details
             </Button>
           </Box>

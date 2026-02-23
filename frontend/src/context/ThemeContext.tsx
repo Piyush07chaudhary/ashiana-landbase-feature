@@ -23,53 +23,53 @@ const getDesignTokens = (mode: ThemeMode) => ({
     mode,
     ...(mode === 'light'
       ? {
-          // Light mode
-          primary: {
-            main: '#B06500', // Ginger
-            light: '#D4850A',
-            dark: '#8A4F00',
-            contrastText: '#FFFFFF',
-          },
-          secondary: {
-            main: '#DAA520', // Golden
-            light: '#E8C04E',
-            dark: '#B8860B',
-            contrastText: '#000000',
-          },
-          background: {
-            default: '#FFF8DC', // Pale Yellow
-            paper: '#FFFFFF',
-          },
-          text: {
-            primary: '#1A1A1A',
-            secondary: '#4A4A4A',
-          },
-          divider: 'rgba(176, 101, 0, 0.12)',
-        }
+        // Light mode
+        primary: {
+          main: '#B06500', // Ginger
+          light: '#D4850A',
+          dark: '#8A4F00',
+          contrastText: '#FFFFFF',
+        },
+        secondary: {
+          main: '#DAA520', // Golden
+          light: '#E8C04E',
+          dark: '#B8860B',
+          contrastText: '#000000',
+        },
+        background: {
+          default: '#FFF8DC', // Pale Yellow
+          paper: '#FFFFFF',
+        },
+        text: {
+          primary: '#1A1A1A',
+          secondary: '#4A4A4A',
+        },
+        divider: 'rgba(176, 101, 0, 0.12)',
+      }
       : {
-          // Dark mode
-          primary: {
-            main: '#D4850A', // Lighter ginger for dark mode
-            light: '#E8A030',
-            dark: '#B06500',
-            contrastText: '#FFFFFF',
-          },
-          secondary: {
-            main: '#DAA520', // Golden
-            light: '#E8C04E',
-            dark: '#B8860B',
-            contrastText: '#000000',
-          },
-          background: {
-            default: '#121212',
-            paper: '#1E1E1E',
-          },
-          text: {
-            primary: '#FFF8DC', // Pale Yellow for text
-            secondary: '#D4C89A',
-          },
-          divider: 'rgba(218, 165, 32, 0.2)',
-        }),
+        // Dark mode
+        primary: {
+          main: '#D4850A', // Lighter ginger for dark mode
+          light: '#E8A030',
+          dark: '#B06500',
+          contrastText: '#FFFFFF',
+        },
+        secondary: {
+          main: '#DAA520', // Golden
+          light: '#E8C04E',
+          dark: '#B8860B',
+          contrastText: '#000000',
+        },
+        background: {
+          default: '#121212',
+          paper: '#1E1E1E',
+        },
+        text: {
+          primary: '#FFF8DC', // Pale Yellow for text
+          secondary: '#D4C89A',
+        },
+        divider: 'rgba(218, 165, 32, 0.2)',
+      }),
   },
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
@@ -121,11 +121,18 @@ const getDesignTokens = (mode: ThemeMode) => ({
       styleOverrides: {
         root: {
           borderRadius: 16,
+          boxShadow: '0 2px 12px rgba(0,0,0,0.07)',
           transition: 'all 0.3s ease',
-          '&:hover': {
-            transform: 'translateY(-4px)',
-            boxShadow: '0 12px 24px rgba(0, 0, 0, 0.1)',
-          },
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+        },
+        elevation1: {
+          boxShadow: '0 2px 12px rgba(0,0,0,0.07)',
         },
       },
     },

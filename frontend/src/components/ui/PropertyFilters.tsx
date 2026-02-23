@@ -40,12 +40,50 @@ interface PropertyFiltersProps {
   onReset: () => void;
 }
 
+
+
 const bhkOptions = ['1rk', '1bhk', '2bhk', '3bhk', '4bhk'];
 const landTypes = ['residential', 'commercial', 'agricultural', 'industrial'];
 const storeysOptions = [1, 2, 3, 4, 5];
 
+// Property type structure for nested filters
+const propertyTypeStructure = [
+  {
+    category: 'Residential',
+    types: [
+      { type: 'flat', label: 'Flat', subtypes: ['1RK', '1BHK', '2BHK', '3BHK', '4BHK'] },
+      { type: 'house', label: 'House', subtypes: ['Storeys'] },
+      { type: 'villa', label: 'Villa' },
+      { type: 'farmhouse', label: 'Farmhouse' },
+      { type: 'floors', label: 'Floors' },
+    ],
+  },
+  {
+    category: 'Commercial',
+    types: [
+      { type: 'retail', label: 'Retail' },
+      { type: 'shops', label: 'Shops' },
+      { type: 'office', label: 'Office Space' },
+      { type: 'studio', label: 'Studio Apartment' },
+      { type: 'showroom', label: 'Showroom' },
+    ],
+  },
+  {
+    category: 'Industrial',
+    types: [
+      { type: 'warehouse', label: 'Warehouse' },
+      { type: 'factory', label: 'Factory' },
+      { type: 'industrialplot', label: 'Industrial Plot' },
+    ],
+  },
+];
+
+// Helper to cast typeObj.type to PropertyType
+const asPropertyType = (type: string) => type as PropertyType;
+
 export default function PropertyFiltersComponent({ filters, onFilterChange, onReset }: PropertyFiltersProps) {
   const [expanded, setExpanded] = useState<string | false>('panel1');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const handleAccordionChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
     setExpanded(isExpanded ? panel : false);
@@ -98,6 +136,7 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
     return count;
   };
 
+
   return (
     <Paper
       component={motion.div}
@@ -138,23 +177,58 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
           Looking To
         </Typography>
         <ToggleButtonGroup
-          value={filters.listingType || 'buy'}
+          value={filters.listingType || null}
           exclusive
           onChange={handleListingTypeChange}
-          fullWidth
           sx={{
+            gap: 0.2,
             '& .MuiToggleButton-root': {
               textTransform: 'none',
               fontWeight: 600,
+              px: 2,
+              py: 0.6,
+              borderRadius: 2,
+              background: 'background.paper',
+              color: 'primary.main',
+              transition: 'background 0.3s',
+              fontSize: '0.92rem',
+              boxShadow: 1,
+              letterSpacing: 0.2,
+              minWidth: 80,
+              maxWidth: 150,
+              '&:hover': {
+                background: 'linear-gradient(135deg, #fffbe6 0%, #fff8dc 100%)',
+                color: 'primary.main',
+                boxShadow: 3,
+              },
             },
             '& .Mui-selected': {
-              backgroundColor: 'primary.main !important',
-              color: 'primary.contrastText !important',
+              background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%) !important',
+              color: 'white !important',
+              boxShadow: 4,
+              border: '2px solid',
+              borderColor: 'secondary.main',
             },
           }}
         >
-          <ToggleButton value="buy">Buy</ToggleButton>
-          <ToggleButton value="rent">Rent</ToggleButton>
+          <ToggleButton value="buy">
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
+              <span role="img" aria-label="Buy" style={{ fontSize: '1em' }}>🏠</span>
+              <span>Buy</span>
+            </Box>
+          </ToggleButton>
+          <ToggleButton value="rent">
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
+              <span role="img" aria-label="Rent" style={{ fontSize: '1em' }}>🔑</span>
+              <span>Rent</span>
+            </Box>
+          </ToggleButton>
+          <ToggleButton value="collaborate">
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.7 }}>
+              <span role="img" aria-label="Collaborate" style={{ fontSize: '1em' }}>🤝</span>
+              <span>Collaborate</span>
+            </Box>
+          </ToggleButton>
         </ToggleButtonGroup>
       </Box>
 
@@ -198,18 +272,63 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
           <Typography fontWeight={500}>Property Type</Typography>
         </AccordionSummary>
         <AccordionDetails>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-            {(['flat', 'house', 'villa', 'farmhouse', 'land'] as PropertyType[]).map((type) => (
-              <Chip
-                key={type}
-                label={type.charAt(0).toUpperCase() + type.slice(1)}
-                onClick={() => handlePropertyTypeChange(type)}
-                variant={filters.propertyType?.includes(type) ? 'filled' : 'outlined'}
-                color={filters.propertyType?.includes(type) ? 'primary' : 'default'}
-                sx={{ cursor: 'pointer' }}
-              />
+          {/* Step 1: Select main category */}
+          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+            {propertyTypeStructure.map((category) => (
+              <Button
+                key={category.category}
+                variant={selectedCategory === category.category ? 'contained' : 'outlined'}
+                color="primary"
+                onClick={() => setSelectedCategory(category.category)}
+                sx={{ borderRadius: 2, fontWeight: 600 }}
+              >
+                {category.category}
+              </Button>
             ))}
           </Box>
+          {/* Step 2: Show types for selected category */}
+          {selectedCategory && (
+            <Box sx={{ mt: 1 }}>
+              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                {selectedCategory} Types
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                {propertyTypeStructure
+                  .find((cat) => cat.category === selectedCategory)
+                  ?.types.map((typeObj) => (
+                    <Chip
+                      key={typeObj.type}
+                      label={typeObj.label}
+                      onClick={() => handlePropertyTypeChange(asPropertyType(typeObj.type))}
+                      variant={filters.propertyType?.includes(asPropertyType(typeObj.type)) ? 'filled' : 'outlined'}
+                      color={filters.propertyType?.includes(asPropertyType(typeObj.type)) ? 'primary' : 'default'}
+                      sx={{ cursor: 'pointer' }}
+                    />
+                  ))}
+              </Box>
+              {/* Subtypes for selected type */}
+              {propertyTypeStructure
+                .find((cat) => cat.category === selectedCategory)
+                ?.types.map(
+                  (typeObj) =>
+                    filters.propertyType?.includes(asPropertyType(typeObj.type)) &&
+                    typeObj.subtypes && (
+                      <Box key={typeObj.type + '-sub'} sx={{ mt: 1, ml: 2, display: 'flex', gap: 1 }}>
+                        {typeObj.subtypes.map((sub) => (
+                          <Chip
+                            key={sub}
+                            label={sub}
+                            onClick={() => handleBhkChange(sub.toLowerCase())}
+                            variant={filters.bhkType?.includes(sub.toLowerCase()) ? 'filled' : 'outlined'}
+                            color={filters.bhkType?.includes(sub.toLowerCase()) ? 'primary' : 'default'}
+                            sx={{ cursor: 'pointer' }}
+                          />
+                        ))}
+                      </Box>
+                    )
+                )}
+            </Box>
+          )}
         </AccordionDetails>
       </Accordion>
 

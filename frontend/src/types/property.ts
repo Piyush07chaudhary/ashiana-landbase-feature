@@ -2,7 +2,7 @@
 
 export type PropertyType = 'flat' | 'house' | 'villa' | 'farmhouse' | 'land';
 export type ListingType = 'buy' | 'rent';
-export type RequestType = 'buy' | 'sell' | 'rent';
+export type RequestType = 'buy' | 'sell' | 'rent' | 'collaborate';
 
 export interface FlatDetails {
   bhkType: '1rk' | '1bhk' | '2bhk' | '3bhk' | '4bhk';

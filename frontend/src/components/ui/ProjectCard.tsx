@@ -54,10 +54,10 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     const expectedDate = new Date(project.expectedCompletion);
     const createdDate = new Date(project.createdAt);
     const currentDate = new Date();
-    
+
     const totalDuration = expectedDate.getTime() - createdDate.getTime();
     const elapsed = currentDate.getTime() - createdDate.getTime();
-    
+
     return Math.min(Math.max((elapsed / totalDuration) * 100, 5), 100);
   };
 
@@ -65,31 +65,51 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4 }}
-      viewport={{ once: true }}
+      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+      viewport={{ once: true, margin: '-50px' }}
+      style={{ height: '100%' }}
     >
       <Card
         sx={{
           height: '100%',
+          minHeight: 440,
           display: 'flex',
           flexDirection: 'column',
           cursor: 'pointer',
           overflow: 'hidden',
+          borderRadius: 3,
+          transition: 'box-shadow 0.3s ease, transform 0.3s ease',
+          '&:hover': {
+            transform: 'translateY(-6px)',
+            boxShadow: '0 20px 50px rgba(176,101,0,0.15)',
+          },
         }}
       >
-        {/* Image Section */}
+        {/* Image Section — fixed height */}
         <Box
           sx={{
-            height: 200,
-            background: 'linear-gradient(135deg, rgba(176, 101, 0, 0.4) 0%, rgba(218, 165, 32, 0.4) 100%)',
+            height: 210,
+            flexShrink: 0,
+            background: 'linear-gradient(135deg, rgba(176,101,0,0.3) 0%, rgba(218,165,32,0.3) 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             position: 'relative',
+            overflow: 'hidden',
           }}
         >
-          <Business sx={{ fontSize: 80, color: 'primary.contrastText', opacity: 0.5 }} />
-          
+          {/* Diagonal pattern */}
+          <Box
+            sx={{
+              position: 'absolute',
+              inset: 0,
+              backgroundImage:
+                'repeating-linear-gradient(45deg, rgba(218,165,32,0.05) 0, rgba(218,165,32,0.05) 1px, transparent 0, transparent 50%)',
+              backgroundSize: '12px 12px',
+            }}
+          />
+          <Business sx={{ fontSize: 72, color: 'rgba(176,101,0,0.35)', zIndex: 1 }} />
+
           {/* Project Type Badge */}
           <Chip
             label={getProjectTypeLabel()}
@@ -98,16 +118,31 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               position: 'absolute',
               top: 12,
               left: 12,
-              backgroundColor: 'primary.main',
+              backgroundColor: '#B06500',
               color: 'white',
-              fontWeight: 600,
+              fontWeight: 700,
+              fontSize: '0.72rem',
+              zIndex: 2,
             }}
           />
         </Box>
 
         {/* Content */}
-        <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-          <Typography variant="h6" fontWeight={700} gutterBottom>
+        <CardContent sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', p: 2.5, '&:last-child': { pb: 2.5 } }}>
+          <Typography
+            variant="h6"
+            fontWeight={700}
+            sx={{
+              fontSize: '1rem',
+              lineHeight: 1.45,
+              overflow: 'hidden',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              minHeight: '2.9em',
+              mb: 1,
+            }}
+          >
             {project.title}
           </Typography>
 

@@ -60,12 +60,13 @@ export default function Footer() {
         backgroundColor: 'background.paper',
         borderTop: 1,
         borderColor: 'divider',
-        pt: 8,
-        pb: 4,
+        pt: 12,
+        pb: 6,
+
       }}
     >
       <Container maxWidth="xl">
-        <Grid container spacing={4}>
+        <Grid container spacing={5}>
           {/* Brand Section */}
           <Grid size={{ xs: 12, md: 4 }}>
             <motion.div
