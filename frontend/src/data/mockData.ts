@@ -140,8 +140,8 @@ export const mockProperties: Property[] = [
   },
   {
     id: '6',
-    title: 'Commercial Land in Hyderabad',
-    description: 'Prime commercial plot near IT corridor. Ideal for office buildings, showrooms, or mixed-use development.',
+    title: 'Industrial Land in Hyderabad',
+    description: 'Prime industrial plot near IT corridor. Ideal for office buildings, showrooms, or mixed-use development.',
     propertyType: 'land',
     listingType: 'buy',
     price: 150000000,
@@ -158,7 +158,7 @@ export const mockProperties: Property[] = [
     details: {
       plotSize: 10000,
       plotUnit: 'sqft',
-      landType: 'commercial',
+      landType: 'industrial',
       isFenced: true,
     },
     createdAt: '2026-02-08',

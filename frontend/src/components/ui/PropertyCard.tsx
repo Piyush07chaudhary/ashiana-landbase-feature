@@ -35,6 +35,7 @@ import {
 interface PropertyCardProps {
   property: Property;
   onFavorite?: (id: string) => void;
+  onViewDetails?: (property: Property) => void;
   isFavorite?: boolean;
 }
 
@@ -44,6 +45,7 @@ const IMAGE_HEIGHT = 220;
 export default function PropertyCard({
   property,
   onFavorite,
+  onViewDetails,
   isFavorite = false,
 }: PropertyCardProps) {
   const formatPrice = (price: number, unit: string): string => {
@@ -142,7 +144,7 @@ export default function PropertyCard({
           transition: 'box-shadow 0.3s ease, transform 0.3s ease',
           '&:hover': {
             transform: 'translateY(-6px)',
-            boxShadow: '0 20px 50px rgba(176,101,0,0.15)',
+            boxShadow: '0 20px 50px rgba(18,112,182,0.15)',
           },
         }}
       >
@@ -153,7 +155,7 @@ export default function PropertyCard({
             sx={{
               height: IMAGE_HEIGHT,
               background:
-                'linear-gradient(135deg, rgba(176,101,0,0.25) 0%, rgba(218,165,32,0.25) 100%)',
+                'linear-gradient(135deg, rgba(18,112,182,0.25) 0%, rgba(112,122,150,0.25) 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -167,7 +169,7 @@ export default function PropertyCard({
                 position: 'absolute',
                 inset: 0,
                 backgroundImage:
-                  'repeating-linear-gradient(45deg, rgba(218,165,32,0.04) 0, rgba(218,165,32,0.04) 1px, transparent 0, transparent 50%)',
+                  'repeating-linear-gradient(45deg, rgba(18,112,182,0.04) 0, rgba(18,112,182,0.04) 1px, transparent 0, transparent 50%)',
                 backgroundSize: '12px 12px',
               }}
             />
@@ -182,7 +184,7 @@ export default function PropertyCard({
               label={property.listingType === 'buy' ? 'For Sale' : 'For Rent'}
               size="small"
               sx={{
-                backgroundColor: property.listingType === 'buy' ? '#B06500' : '#DAA520',
+                backgroundColor: property.listingType === 'buy' ? '#1270b6' : '#707a96',
                 color: 'white',
                 fontWeight: 700,
                 fontSize: '0.72rem',
@@ -194,7 +196,7 @@ export default function PropertyCard({
                 label="Featured"
                 size="small"
                 sx={{
-                  backgroundColor: 'rgba(218,165,32,0.92)',
+                  backgroundColor: 'rgba(18,112,182,0.92)',
                   color: 'white',
                   fontWeight: 700,
                   fontSize: '0.72rem',
@@ -354,7 +356,7 @@ export default function PropertyCard({
               sx={{
                 fontWeight: 800,
                 fontSize: '1.2rem',
-                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                 backgroundClip: 'text',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
@@ -365,14 +367,18 @@ export default function PropertyCard({
             <Button
               variant="contained"
               size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewDetails?.(property);
+              }}
               sx={{
                 borderRadius: 2,
                 px: 2,
                 py: 0.75,
                 fontSize: '0.8rem',
                 fontWeight: 700,
-                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
-                '&:hover': { background: 'linear-gradient(135deg, #8A4F00 0%, #B8860B 100%)' },
+                background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
+                '&:hover': { background: 'linear-gradient(135deg, #0d5a94 0%, #5a6680 100%)' },
               }}
             >
               View Details

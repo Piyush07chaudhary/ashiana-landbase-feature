@@ -13,10 +13,9 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// Color palette based on requirements
-// Ginger: #B06500 (warm brown-orange)
-// Pale Yellow: #FFF8DC (cornsilk/cream)
-// Golden: #DAA520 (goldenrod)
+// Color palette based on logo colors
+// Primary Blue: #1270b6
+// Secondary Gray: #707a96
 
 const getDesignTokens = (mode: ThemeMode) => ({
   palette: {
@@ -25,50 +24,50 @@ const getDesignTokens = (mode: ThemeMode) => ({
       ? {
         // Light mode
         primary: {
-          main: '#B06500', // Ginger
-          light: '#D4850A',
-          dark: '#8A4F00',
+          main: '#1270b6',
+          light: '#3a8fd4',
+          dark: '#0d5a94',
           contrastText: '#FFFFFF',
         },
         secondary: {
-          main: '#DAA520', // Golden
-          light: '#E8C04E',
-          dark: '#B8860B',
-          contrastText: '#000000',
+          main: '#707a96',
+          light: '#8fa5c4',
+          dark: '#5a6680',
+          contrastText: '#FFFFFF',
         },
         background: {
-          default: '#FFF8DC', // Pale Yellow
+          default: '#f0f4f8',
           paper: '#FFFFFF',
         },
         text: {
           primary: '#1A1A1A',
           secondary: '#4A4A4A',
         },
-        divider: 'rgba(176, 101, 0, 0.12)',
+        divider: 'rgba(18, 112, 182, 0.12)',
       }
       : {
         // Dark mode
         primary: {
-          main: '#D4850A', // Lighter ginger for dark mode
-          light: '#E8A030',
-          dark: '#B06500',
+          main: '#3a8fd4',
+          light: '#8fa5c4',
+          dark: '#1270b6',
           contrastText: '#FFFFFF',
         },
         secondary: {
-          main: '#DAA520', // Golden
-          light: '#E8C04E',
-          dark: '#B8860B',
-          contrastText: '#000000',
+          main: '#707a96',
+          light: '#8fa5c4',
+          dark: '#5a6680',
+          contrastText: '#FFFFFF',
         },
         background: {
           default: '#121212',
           paper: '#1E1E1E',
         },
         text: {
-          primary: '#FFF8DC', // Pale Yellow for text
-          secondary: '#D4C89A',
+          primary: '#f0f4f8',
+          secondary: '#b0bec5',
         },
-        divider: 'rgba(218, 165, 32, 0.2)',
+        divider: 'rgba(112, 122, 150, 0.2)',
       }),
   },
   typography: {
@@ -112,7 +111,7 @@ const getDesignTokens = (mode: ThemeMode) => ({
         contained: {
           boxShadow: 'none',
           '&:hover': {
-            boxShadow: '0 4px 12px rgba(176, 101, 0, 0.3)',
+            boxShadow: '0 4px 12px rgba(18, 112, 182, 0.3)',
           },
         },
       },

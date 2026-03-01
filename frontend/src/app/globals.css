@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  /* Primary - Ginger */
-  --color-ginger: #B06500;
-  --color-ginger-light: #D4850A;
-  --color-ginger-dark: #8A4F00;
-  
-  /* Secondary - Golden */
-  --color-golden: #DAA520;
-  --color-golden-light: #E8C04E;
-  --color-golden-dark: #B8860B;
-  
-  /* Background - Pale Yellow */
-  --color-pale-yellow: #FFF8DC;
-  
-  --background: #FFF8DC;
+  /* Primary - Blue */
+  --color-primary: #1270b6;
+  --color-primary-light: #3a8fd4;
+  --color-primary-dark: #0d5a94;
+
+  /* Secondary - Gray */
+  --color-secondary: #707a96;
+  --color-secondary-light: #8fa5c4;
+  --color-secondary-dark: #5a6680;
+
+  /* Background */
+  --color-bg-light: #f0f4f8;
+
+  --background: #f0f4f8;
   --foreground: #1A1A1A;
 }
 
 [data-theme="dark"] {
   --background: #121212;
-  --foreground: #FFF8DC;
+  --foreground: #f0f4f8;
 }
 
 @theme inline {
@@ -48,31 +48,36 @@ body {
 }
 
 /* Custom scrollbar */
+html {
+  scrollbar-color: #1270b6 rgba(18, 112, 182, 0.1);
+  scrollbar-width: thin;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 8px !important;
+  height: 8px !important;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(176, 101, 0, 0.1);
+  background: rgba(18, 112, 182, 0.1) !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #B06500, #DAA520);
-  border-radius: 4px;
+  background: #1270b6 !important;
+  border-radius: 4px !important;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #8A4F00, #B8860B);
+  background: #0d5a94 !important;
 }
 
 /* Selection color */
 ::selection {
-  background-color: rgba(218, 165, 32, 0.3);
+  background-color: rgba(18, 112, 182, 0.3);
   color: inherit;
 }
 
-/* Smooth transitions for theme changes — only on non-interactive elements */
+/* Smooth transitions for theme changes */
 *:not(button):not(a):not([role="button"]):not(input):not(textarea):not(select) {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
@@ -84,11 +89,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-
 /* Override system theme preference */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="dark"]) {
-    --background: #FFF8DC;
+    --background: #f0f4f8;
     --foreground: #1A1A1A;
   }
 }
@@ -96,6 +100,6 @@ body {
 @media (prefers-color-scheme: light) {
   :root[data-theme="dark"] {
     --background: #121212;
-    --foreground: #FFF8DC;
+    --foreground: #f0f4f8;
   }
 }

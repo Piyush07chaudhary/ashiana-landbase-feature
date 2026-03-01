@@ -649,7 +649,7 @@ export default function PropertyForm({ onSubmit, initialData }: PropertyFormProp
                   startIcon={loading ? <CircularProgress size={20} color="inherit" /> : <Save />}
                   sx={{
                     px: 4,
-                    background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                    background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                   }}
                 >
                   {loading ? 'Saving...' : initialData ? 'Update Property' : 'Add Property'}

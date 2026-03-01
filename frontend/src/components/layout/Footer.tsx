@@ -79,7 +79,7 @@ export default function Footer() {
                 variant="h5"
                 sx={{
                   fontWeight: 700,
-                  background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                  background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                   backgroundClip: 'text',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',

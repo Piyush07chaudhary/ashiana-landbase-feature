@@ -138,7 +138,7 @@ export default function RequestForm() {
       sx={{
         p: { xs: 3, md: 4 },
         borderRadius: 3,
-        background: 'linear-gradient(135deg, rgba(176, 101, 0, 0.05) 0%, rgba(218, 165, 32, 0.05) 100%)',
+        background: 'linear-gradient(135deg, rgba(18, 112, 182, 0.05) 0%, rgba(112, 122, 150, 0.05) 100%)',
       }}
     >
       <Typography
@@ -147,10 +147,7 @@ export default function RequestForm() {
           fontWeight: 700,
           mb: 1,
           textAlign: 'center',
-          background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
-          backgroundClip: 'text',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
+          color: '#000000',
         }}
       >
         Get in Touch
@@ -318,9 +315,9 @@ export default function RequestForm() {
                 px: 6,
                 py: 1.5,
                 fontSize: '1.1rem',
-                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                 '&:hover': {
-                  background: 'linear-gradient(135deg, #8A4F00 0%, #B8860B 100%)',
+                  background: 'linear-gradient(135deg, #0d5a94 0%, #5a6680 100%)',
                 },
               }}
             >

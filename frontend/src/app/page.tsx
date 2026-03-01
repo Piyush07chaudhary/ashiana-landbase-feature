@@ -30,6 +30,7 @@ import PropertyFiltersComponent from '@/components/ui/PropertyFilters';
 import ProjectCard from '@/components/ui/ProjectCard';
 import HorizontalScroll from '@/components/ui/HorizontalScroll';
 import RequestForm from '@/components/ui/RequestForm';
+import PropertyDetailModal from '@/components/ui/PropertyDetailModal';
 import { mockProperties, mockUpcomingProjects } from '@/data/mockData';
 import {
   PropertyFilters,
@@ -61,6 +62,8 @@ export default function Home() {
   const [filters, setFilters] = useState<PropertyFilters>({});
   const [favorites, setFavorites] = useState<string[]>([]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
@@ -76,13 +79,43 @@ export default function Home() {
 
   // Filter properties
   const filteredProperties = useMemo(() => {
+    // Map category to allowed property types
+    const categoryTypeMap: Record<string, string[]> = {
+      'Residential': ['flat', 'house', 'villa', 'farmhouse', 'floors', 'land'],
+      'Commercial': ['retail', 'shops', 'office', 'studio', 'showroom', 'land'],
+      'Industrial': ['warehouse', 'factory', 'industrialplot', 'land'],
+    };
+
+    // Map category to allowed landType values (for land properties that span categories)
+    const categoryLandTypeMap: Record<string, string[]> = {
+      'Residential': ['residential'],
+      'Commercial': ['commercial'],
+      'Industrial': ['industrial'],
+    };
+
     return mockProperties.filter((property) => {
       // Listing type filter
       if (filters.listingType && property.listingType !== filters.listingType) {
         return false;
       }
 
-      // Property type filter
+      // Category filter — only show properties belonging to the category
+      if (filters.category) {
+        const allowedTypes = categoryTypeMap[filters.category] || [];
+        if (!allowedTypes.includes(property.propertyType)) {
+          return false;
+        }
+        // For land properties, additionally check landType matches the category
+        if (property.propertyType === 'land') {
+          const landDetails = property.details as LandDetails;
+          const allowedLandTypes = categoryLandTypeMap[filters.category] || [];
+          if (!allowedLandTypes.includes(landDetails.landType)) {
+            return false;
+          }
+        }
+      }
+
+      // Property type filter (more specific, nested within category)
       if (filters.propertyType?.length && !filters.propertyType.includes(property.propertyType)) {
         return false;
       }
@@ -179,13 +212,13 @@ export default function Home() {
 
   // Hero slideshow images
   const heroImages = [
-    '/hero1.jpg',
-    '/hero2.jpg',
-    '/hero3.webp',
-    '/hero4.webp',
-    '/hero5.webp',
-    '/hero6.webp', // fix: use hero6.webp instead of .avif if .webp exists
-    '/hero7.avif',
+    '/image1.png',
+    '/image2.png',
+    '/image3.png',
+    '/image4.png',
+    '/image5.png',
+    '/hero2.png',
+    '/hero3.png',
   ];
   const [heroIndex, setHeroIndex] = useState(0);
   React.useEffect(() => {
@@ -237,16 +270,7 @@ export default function Home() {
             />
           </motion.div>
         ))}
-        {/* Golden Overlay */}
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(135deg, rgba(218,165,32,0.25) 0%, rgba(176,101,0,0.18) 100%)',
-            zIndex: 2,
-            pointerEvents: 'none',
-          }}
-        />
+
         {/* Hero Content */}
         <Container maxWidth="xl" sx={{ position: 'relative', zIndex: 3 }}>
           <motion.div
@@ -263,7 +287,7 @@ export default function Home() {
                   fontSize: { xs: '2.8rem', md: '4rem' },
                   color: '#222',
                   letterSpacing: 2,
-                  textShadow: '0 2px 16px #fff, 0 2px 16px #FFD700',
+                  textShadow: '0 2px 16px #fff, 0 2px 16px #1270b6',
                   background: 'none',
                 }}
               >
@@ -275,7 +299,7 @@ export default function Home() {
                   mb: 3,
                   color: '#333',
                   fontWeight: 500,
-                  textShadow: '0 2px 8px #fff, 0 2px 8px #FFD700',
+                  textShadow: '0 2px 8px #fff, 0 2px 8px #1270b6',
                 }}
               >
                 Trusted Real Estate Agency & Consultancy. Collaboration with developers & investors for long-term value.
@@ -293,11 +317,11 @@ export default function Home() {
                       fontSize: '1.1rem',
                       borderRadius: 2,
                       fontWeight: 700,
-                      background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                      background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                       color: '#fff',
-                      boxShadow: '0 4px 16px 0 rgba(218,165,32,0.18)',
+                      boxShadow: '0 4px 16px 0 rgba(112,122,150,0.18)',
                       '&:hover': {
-                        background: 'linear-gradient(135deg, #DAA520 0%, #B06500 100%)',
+                        background: 'linear-gradient(135deg, #707a96 0%, #1270b6 100%)',
                         color: '#fff',
                       },
                     }}
@@ -316,14 +340,14 @@ export default function Home() {
                       fontSize: '1.1rem',
                       borderRadius: 2,
                       fontWeight: 700,
-                      color: '#B06500',
-                      borderColor: '#DAA520',
+                      color: '#1270b6',
+                      borderColor: '#707a96',
                       background: 'rgba(255,255,255,0.85)',
-                      boxShadow: '0 4px 16px 0 rgba(218,165,32,0.10)',
+                      boxShadow: '0 4px 16px 0 rgba(112,122,150,0.10)',
                       '&:hover': {
-                        background: 'linear-gradient(135deg, #FFD700 0%, #B06500 100%)',
+                        background: 'linear-gradient(135deg, #1270b6 0%, #1270b6 100%)',
                         color: '#fff',
-                        borderColor: '#B06500',
+                        borderColor: '#1270b6',
                       },
                     }}
                   >
@@ -337,7 +361,7 @@ export default function Home() {
                   color: '#444',
                   fontWeight: 400,
                   mt: 2,
-                  textShadow: '0 2px 8px #fff, 0 2px 8px #FFD700',
+                  textShadow: '0 2px 8px #fff, 0 2px 8px #1270b6',
                 }}
               >
                 Building trust, transparency, and investor confidence since 2014.
@@ -412,28 +436,20 @@ export default function Home() {
                 </Typography>
               </Box>
 
-              <motion.div
-                variants={containerVariants}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-              >
-                <Grid container spacing={3}>
-                  <AnimatePresence mode="popLayout">
-                    {filteredProperties.map((property) => (
-                      <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={property.id}>
-                        <motion.div variants={itemVariants} style={{ height: '100%' }}>
-                          <PropertyCard
-                            property={property}
-                            onFavorite={handleFavorite}
-                            isFavorite={favorites.includes(property.id)}
-                          />
-                        </motion.div>
-                      </Grid>
-                    ))}
-                  </AnimatePresence>
-                </Grid>
-              </motion.div>
+              <Grid container spacing={3}>
+                {filteredProperties.map((property) => (
+                  <Grid size={{ xs: 12, sm: 6, lg: 4 }} key={property.id}>
+                    <Box sx={{ height: '100%' }}>
+                      <PropertyCard
+                        property={property}
+                        onFavorite={handleFavorite}
+                        onViewDetails={(p) => { setSelectedProperty(p); setDetailModalOpen(true); }}
+                        isFavorite={favorites.includes(property.id)}
+                      />
+                    </Box>
+                  </Grid>
+                ))}
+              </Grid>
 
               {filteredProperties.length === 0 && (
                 <Box sx={{ textAlign: 'center', py: 10 }}>
@@ -565,7 +581,7 @@ export default function Home() {
               color="primary"
               onClick={scrollToTop}
               sx={{
-                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
               }}
             >
               <KeyboardArrowUp />
@@ -573,6 +589,13 @@ export default function Home() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Property Detail Modal */}
+      <PropertyDetailModal
+        open={detailModalOpen}
+        onClose={() => { setDetailModalOpen(false); setSelectedProperty(null); }}
+        property={selectedProperty}
+      />
     </Box>
   );
 }

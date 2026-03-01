@@ -27,9 +27,9 @@ interface AboutModalProps {
 }
 
 const stats = [
-  { icon: <HomeWork />, value: '500+', label: 'Properties Sold' },
-  { icon: <People />, value: '1200+', label: 'Happy Clients' },
-  { icon: <LocationCity />, value: '15+', label: 'Cities Covered' },
+  { icon: <HomeWork />, value: '1000+', label: 'Properties Sold' },
+  { icon: <People />, value: '2000+', label: 'Happy Clients' },
+  { icon: <LocationCity />, value: '5+', label: 'Cities Covered' },
   { icon: <TrendingUp />, value: '10+', label: 'Years Experience' },
 ];
 
@@ -55,7 +55,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => (
         {/* Gradient Header */}
         <Box
           sx={{
-            background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+            background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
             px: 4,
             pt: 4,
             pb: 5,
@@ -119,9 +119,9 @@ const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => (
                   p: 2,
                   borderRadius: 2,
                   background:
-                    'linear-gradient(135deg, rgba(176,101,0,0.07) 0%, rgba(218,165,32,0.07) 100%)',
+                    'linear-gradient(135deg, rgba(18,112,182,0.07) 0%, rgba(112,122,150,0.07) 100%)',
                   border: '1px solid',
-                  borderColor: 'rgba(218,165,32,0.18)',
+                  borderColor: 'rgba(112,122,150,0.18)',
                 }}
               >
                 <Box sx={{ color: 'primary.main', display: 'flex' }}>{stat.icon}</Box>
@@ -165,7 +165,7 @@ const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => (
                 label={v}
                 size="small"
                 sx={{
-                  backgroundColor: 'rgba(218,165,32,0.12)',
+                  backgroundColor: 'rgba(112,122,150,0.12)',
                   color: 'primary.main',
                   fontWeight: 600,
                   borderRadius: 2,

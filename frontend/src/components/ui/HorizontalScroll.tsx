@@ -3,38 +3,36 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Box, IconButton, useMediaQuery, useTheme } from '@mui/material';
 import { ArrowBackIos, ArrowForwardIos } from '@mui/icons-material';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface HorizontalScrollProps {
   children: React.ReactNode;
   autoPlayInterval?: number;
 }
 
-export default function HorizontalScroll({ children, autoPlayInterval = 3000 }: HorizontalScrollProps) {
+export default function HorizontalScroll({ children, autoPlayInterval = 4000 }: HorizontalScrollProps) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
+  const trackRef = useRef<HTMLDivElement>(null);
 
   const childrenArray = React.Children.toArray(children);
   const total = childrenArray.length;
 
-  const visibleCount = isMobile ? 1 : isTablet ? 2 : 3;
+  const visibleCount = isMobile ? 1 : isTablet ? 2 : Math.min(4, total);
+  const maxIndex = Math.max(0, total - visibleCount);
+  const gap = isMobile ? 16 : 24;
 
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState(1); // 1 = forward, -1 = back
+  const [currentIndex, setCurrentIndex] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const next = useCallback(() => {
-    setDirection(1);
-    setIndex((prev) => (prev + 1) % total);
-  }, [total]);
+    setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  }, [maxIndex]);
 
   const prev = useCallback(() => {
-    setDirection(-1);
-    setIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+    setCurrentIndex((prev) => (prev <= 0 ? maxIndex : prev - 1));
+  }, [maxIndex]);
 
-  // Auto-play
   useEffect(() => {
     intervalRef.current = setInterval(next, autoPlayInterval);
     return () => {
@@ -50,37 +48,32 @@ export default function HorizontalScroll({ children, autoPlayInterval = 3000 }: 
   const handleNext = () => { resetInterval(); next(); };
   const handlePrev = () => { resetInterval(); prev(); };
 
-  // Get visible cards
-  const visibleCards = Array.from({ length: visibleCount }, (_, i) => {
-    const cardIndex = (index + i) % total;
-    return { child: childrenArray[cardIndex], key: cardIndex };
-  });
-
-  const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? 80 : -80, opacity: 0 }),
-    center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? -80 : 80, opacity: 0 }),
-  };
+  // Compute card width as a CSS calc string
+  const cardWidth = `calc((100% - ${gap * (visibleCount - 1)}px) / ${visibleCount})`;
+  // Compute the translateX offset
+  const translateX = currentIndex === 0
+    ? '0px'
+    : `calc(-${currentIndex} * (${cardWidth} + ${gap}px))`;
 
   return (
-    <Box sx={{ position: 'relative', width: '100%', overflow: 'hidden', px: { xs: 0, sm: 2 } }}>
+    <Box sx={{ position: 'relative', width: '100%', px: { xs: 5, sm: 7 } }}>
       {/* Left Arrow */}
       <IconButton
         onClick={handlePrev}
         aria-label="Previous project"
         sx={{
           position: 'absolute',
-          left: { xs: -4, sm: -12 },
-          top: '50%',
+          left: { xs: 0, sm: 4 },
+          top: '45%',
           zIndex: 10,
           transform: 'translateY(-50%)',
-          background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+          background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
           color: 'white',
           width: 40,
           height: 40,
-          boxShadow: '0 4px 14px rgba(176,101,0,0.35)',
+          boxShadow: '0 4px 14px rgba(18,112,182,0.35)',
           '&:hover': {
-            background: 'linear-gradient(135deg, #8A4F00 0%, #B8860B 100%)',
+            background: 'linear-gradient(135deg, #0d5a94 0%, #5a6680 100%)',
             transform: 'translateY(-50%) scale(1.08)',
           },
           transition: 'all 0.2s ease',
@@ -89,37 +82,30 @@ export default function HorizontalScroll({ children, autoPlayInterval = 3000 }: 
         <ArrowBackIos sx={{ fontSize: 16, ml: 0.5 }} />
       </IconButton>
 
-      {/* Cards Container */}
-      <Box
-        sx={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${visibleCount}, 1fr)`,
-          gap: { xs: 2, sm: 3 },
-          px: { xs: 1, sm: 5 },
-          minHeight: 480,
-          alignItems: 'stretch',
-        }}
-      >
-        <AnimatePresence mode="popLayout" custom={direction}>
-          {visibleCards.map(({ child, key }) => (
-            <motion.div
-              key={key}
-              custom={direction}
-              variants={variants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                type: 'spring',
-                stiffness: 260,
-                damping: 28,
+      {/* Sliding Track Container */}
+      <Box sx={{ overflow: 'hidden', pt: 1, pb: 1 }}>
+        <Box
+          ref={trackRef}
+          sx={{
+            display: 'flex',
+            gap: `${gap}px`,
+            transition: 'transform 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
+            transform: translateX === '0px' ? 'translateX(0)' : `translateX(${translateX})`,
+          }}
+        >
+          {childrenArray.map((child, idx) => (
+            <Box
+              key={idx}
+              sx={{
+                minWidth: cardWidth,
+                maxWidth: cardWidth,
+                flexShrink: 0,
               }}
-              style={{ display: 'flex', flexDirection: 'column', height: '100%' }}
             >
               {child}
-            </motion.div>
+            </Box>
           ))}
-        </AnimatePresence>
+        </Box>
       </Box>
 
       {/* Right Arrow */}
@@ -128,17 +114,17 @@ export default function HorizontalScroll({ children, autoPlayInterval = 3000 }: 
         aria-label="Next project"
         sx={{
           position: 'absolute',
-          right: { xs: -4, sm: -12 },
-          top: '50%',
+          right: { xs: 0, sm: 4 },
+          top: '45%',
           zIndex: 10,
           transform: 'translateY(-50%)',
-          background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+          background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
           color: 'white',
           width: 40,
           height: 40,
-          boxShadow: '0 4px 14px rgba(176,101,0,0.35)',
+          boxShadow: '0 4px 14px rgba(18,112,182,0.35)',
           '&:hover': {
-            background: 'linear-gradient(135deg, #8A4F00 0%, #B8860B 100%)',
+            background: 'linear-gradient(135deg, #0d5a94 0%, #5a6680 100%)',
             transform: 'translateY(-50%) scale(1.08)',
           },
           transition: 'all 0.2s ease',
@@ -149,18 +135,18 @@ export default function HorizontalScroll({ children, autoPlayInterval = 3000 }: 
 
       {/* Dot indicators */}
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, mt: 3 }}>
-        {Array.from({ length: total }).map((_, i) => (
+        {Array.from({ length: maxIndex + 1 }).map((_, i) => (
           <Box
             key={i}
-            onClick={() => { setDirection(i > index ? 1 : -1); setIndex(i); resetInterval(); }}
+            onClick={() => { setCurrentIndex(i); resetInterval(); }}
             sx={{
-              width: i === index ? 24 : 8,
+              width: i === currentIndex ? 24 : 8,
               height: 8,
               borderRadius: 4,
               cursor: 'pointer',
-              background: i === index
-                ? 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)'
-                : 'rgba(176,101,0,0.2)',
+              background: i === currentIndex
+                ? 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)'
+                : 'rgba(18,112,182,0.2)',
               transition: 'all 0.35s cubic-bezier(0.4,0,0.2,1)',
             }}
           />

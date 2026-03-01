@@ -80,8 +80,8 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           borderRadius: 3,
           transition: 'box-shadow 0.3s ease, transform 0.3s ease',
           '&:hover': {
-            transform: 'translateY(-6px)',
-            boxShadow: '0 20px 50px rgba(176,101,0,0.15)',
+            transform: 'translateY(-4px)',
+            boxShadow: '0 20px 50px rgba(18,112,182,0.15)',
           },
         }}
       >
@@ -90,7 +90,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           sx={{
             height: 210,
             flexShrink: 0,
-            background: 'linear-gradient(135deg, rgba(176,101,0,0.3) 0%, rgba(218,165,32,0.3) 100%)',
+            background: 'linear-gradient(135deg, rgba(18,112,182,0.3) 0%, rgba(112,122,150,0.3) 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -104,11 +104,11 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               position: 'absolute',
               inset: 0,
               backgroundImage:
-                'repeating-linear-gradient(45deg, rgba(218,165,32,0.05) 0, rgba(218,165,32,0.05) 1px, transparent 0, transparent 50%)',
+                'repeating-linear-gradient(45deg, rgba(112,122,150,0.05) 0, rgba(112,122,150,0.05) 1px, transparent 0, transparent 50%)',
               backgroundSize: '12px 12px',
             }}
           />
-          <Business sx={{ fontSize: 72, color: 'rgba(176,101,0,0.35)', zIndex: 1 }} />
+          <Business sx={{ fontSize: 72, color: 'rgba(18,112,182,0.35)', zIndex: 1 }} />
 
           {/* Project Type Badge */}
           <Chip
@@ -118,7 +118,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               position: 'absolute',
               top: 12,
               left: 12,
-              backgroundColor: '#B06500',
+              backgroundColor: '#1270b6',
               color: 'white',
               fontWeight: 700,
               fontSize: '0.72rem',

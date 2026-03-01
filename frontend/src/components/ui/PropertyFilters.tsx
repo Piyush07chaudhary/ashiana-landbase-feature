@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Box,
   Paper,
@@ -42,7 +42,7 @@ interface PropertyFiltersProps {
 
 
 
-const bhkOptions = ['1rk', '1bhk', '2bhk', '3bhk', '4bhk'];
+const bhkOptions = ['1rk', '1bhk', '2bhk', '3bhk', '4bhk', '5bhk'];
 const landTypes = ['residential', 'commercial', 'agricultural', 'industrial'];
 const storeysOptions = [1, 2, 3, 4, 5];
 
@@ -51,7 +51,7 @@ const propertyTypeStructure = [
   {
     category: 'Residential',
     types: [
-      { type: 'flat', label: 'Flat', subtypes: ['1RK', '1BHK', '2BHK', '3BHK', '4BHK'] },
+      { type: 'flat', label: 'Flat', subtypes: ['1RK', '1BHK', '2BHK', '3BHK', '4BHK', '5BHK'] },
       { type: 'house', label: 'House', subtypes: ['Storeys'] },
       { type: 'villa', label: 'Villa' },
       { type: 'farmhouse', label: 'Farmhouse' },
@@ -82,12 +82,61 @@ const propertyTypeStructure = [
 const asPropertyType = (type: string) => type as PropertyType;
 
 export default function PropertyFiltersComponent({ filters, onFilterChange, onReset }: PropertyFiltersProps) {
-  const [expanded, setExpanded] = useState<string | false>('panel1');
+  const [expandedPanels, setExpandedPanels] = useState<Set<string>>(new Set(['panel1']));
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const handleAccordionChange = (panel: string) => (_: React.SyntheticEvent, isExpanded: boolean) => {
-    setExpanded(isExpanded ? panel : false);
+    setExpandedPanels((prev) => {
+      const next = new Set(prev);
+      if (isExpanded) {
+        next.add(panel);
+      } else {
+        next.delete(panel);
+      }
+      return next;
+    });
   };
+
+  // Determine area config based on selected property category
+  const areaConfig = useMemo(() => {
+    if (selectedCategory === 'Commercial') {
+      return { min: 100, max: 100000, step: 500, unit: 'sqft', label: 'Area (sq.ft)' };
+    }
+    // Check if any land-type property is selected
+    const landTypes = ['land'];
+    const industrialTypes = ['warehouse', 'factory', 'industrialplot'];
+    const hasLand = filters.propertyType?.some((t) => landTypes.includes(t));
+    const hasIndustrial = selectedCategory === 'Industrial' || filters.propertyType?.some((t) => industrialTypes.includes(t));
+    if (hasLand || hasIndustrial) {
+      return { min: 50, max: 10000, step: 50, unit: 'sq.yd', label: 'Area (sq. yards)' };
+    }
+    // Default: Residential
+    return { min: 500, max: 15000, step: 100, unit: 'sqft', label: 'Area (sq.ft)' };
+  }, [selectedCategory, filters.propertyType]);
+
+  // Reset all type-specific filters when category changes
+  const [prevCategory, setPrevCategory] = useState<string | null>(null);
+  useEffect(() => {
+    if (selectedCategory !== prevCategory) {
+      setPrevCategory(selectedCategory);
+      if (prevCategory !== null) {
+        // Clear all type-specific filters when switching category
+        onFilterChange({
+          ...filters,
+          propertyType: undefined,
+          bhkType: undefined,
+          storeys: undefined,
+          hasSwimmingPool: undefined,
+          hasOrchard: undefined,
+          hasPond: undefined,
+          landType: undefined,
+          plotSize: undefined,
+          area: undefined,
+        });
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory]);
 
   const handleListingTypeChange = (_: React.MouseEvent<HTMLElement>, newType: ListingType | null) => {
     if (newType !== null) {
@@ -122,6 +171,7 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
 
   const getActiveFiltersCount = (): number => {
     let count = 0;
+    if (filters.category) count++;
     if (filters.listingType) count++;
     if (filters.propertyType?.length) count++;
     if (filters.budget) count++;
@@ -164,7 +214,10 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
         <Button
           size="small"
           startIcon={<Clear />}
-          onClick={onReset}
+          onClick={() => {
+            setSelectedCategory(null);
+            onReset();
+          }}
           sx={{ color: 'text.secondary' }}
         >
           Clear All
@@ -203,7 +256,7 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
               },
             },
             '& .Mui-selected': {
-              background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%) !important',
+              background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%) !important',
               color: 'white !important',
               boxShadow: 4,
               border: '2px solid',
@@ -263,7 +316,7 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
 
       {/* Property Type Accordion */}
       <Accordion
-        expanded={expanded === 'panel1'}
+        expanded={expandedPanels.has('panel1')}
         onChange={handleAccordionChange('panel1')}
         elevation={0}
         sx={{ '&:before': { display: 'none' } }}
@@ -273,14 +326,19 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
         </AccordionSummary>
         <AccordionDetails>
           {/* Step 1: Select main category */}
-          <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
             {propertyTypeStructure.map((category) => (
               <Button
                 key={category.category}
                 variant={selectedCategory === category.category ? 'contained' : 'outlined'}
                 color="primary"
-                onClick={() => setSelectedCategory(category.category)}
-                sx={{ borderRadius: 2, fontWeight: 600 }}
+                size="small"
+                onClick={() => {
+                  const newCategory = selectedCategory === category.category ? null : category.category;
+                  setSelectedCategory(newCategory);
+                  onFilterChange({ ...filters, category: newCategory || undefined });
+                }}
+                sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none' }}
               >
                 {category.category}
               </Button>
@@ -306,27 +364,138 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
                     />
                   ))}
               </Box>
-              {/* Subtypes for selected type */}
-              {propertyTypeStructure
-                .find((cat) => cat.category === selectedCategory)
-                ?.types.map(
-                  (typeObj) =>
-                    filters.propertyType?.includes(asPropertyType(typeObj.type)) &&
-                    typeObj.subtypes && (
-                      <Box key={typeObj.type + '-sub'} sx={{ mt: 1, ml: 2, display: 'flex', gap: 1 }}>
-                        {typeObj.subtypes.map((sub) => (
-                          <Chip
-                            key={sub}
-                            label={sub}
-                            onClick={() => handleBhkChange(sub.toLowerCase())}
-                            variant={filters.bhkType?.includes(sub.toLowerCase()) ? 'filled' : 'outlined'}
-                            color={filters.bhkType?.includes(sub.toLowerCase()) ? 'primary' : 'default'}
-                            sx={{ cursor: 'pointer' }}
-                          />
-                        ))}
-                      </Box>
-                    )
-                )}
+
+              {/* Inline Type-Specific Filters */}
+              {/* Flat: BHK chips */}
+              {filters.propertyType?.includes('flat' as PropertyType) && (
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, backgroundColor: 'rgba(18,112,182,0.04)', border: '1px solid rgba(18,112,182,0.1)' }}>
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                    BHK Type
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {bhkOptions.map((bhk) => (
+                      <Chip
+                        key={bhk}
+                        label={bhk.toUpperCase()}
+                        onClick={() => handleBhkChange(bhk)}
+                        variant={filters.bhkType?.includes(bhk) ? 'filled' : 'outlined'}
+                        color={filters.bhkType?.includes(bhk) ? 'primary' : 'default'}
+                        size="small"
+                        sx={{ cursor: 'pointer' }}
+                      />
+                    ))}
+                  </Box>
+                </Box>
+              )}
+
+              {/* House: Storeys */}
+              {filters.propertyType?.includes('house' as PropertyType) && (
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, backgroundColor: 'rgba(18,112,182,0.04)', border: '1px solid rgba(18,112,182,0.1)' }}>
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                    Number of Storeys
+                  </Typography>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Storeys</InputLabel>
+                    <Select
+                      value={filters.storeys || ''}
+                      label="Storeys"
+                      onChange={(e) => onFilterChange({ ...filters, storeys: e.target.value as number })}
+                    >
+                      <MenuItem value="">Any</MenuItem>
+                      {storeysOptions.map((s) => (
+                        <MenuItem key={s} value={s}>{s} Storey{s > 1 ? 's' : ''}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Box>
+              )}
+
+              {/* Villa: Swimming Pool */}
+              {filters.propertyType?.includes('villa' as PropertyType) && (
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, backgroundColor: 'rgba(18,112,182,0.04)', border: '1px solid rgba(18,112,182,0.1)' }}>
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
+                    Villa Amenities
+                  </Typography>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={filters.hasSwimmingPool || false}
+                        onChange={(e) => onFilterChange({ ...filters, hasSwimmingPool: e.target.checked })}
+                      />
+                    }
+                    label="Swimming Pool"
+                  />
+                </Box>
+              )}
+
+              {/* Farmhouse: Features */}
+              {filters.propertyType?.includes('farmhouse' as PropertyType) && (
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, backgroundColor: 'rgba(18,112,182,0.04)', border: '1px solid rgba(18,112,182,0.1)' }}>
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
+                    Farmhouse Features
+                  </Typography>
+                  <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={filters.hasOrchard || false}
+                          onChange={(e) => onFilterChange({ ...filters, hasOrchard: e.target.checked })}
+                        />
+                      }
+                      label="Has Orchard"
+                    />
+                    <FormControlLabel
+                      control={
+                        <Checkbox
+                          checked={filters.hasPond || false}
+                          onChange={(e) => onFilterChange({ ...filters, hasPond: e.target.checked })}
+                        />
+                      }
+                      label="Has Pond"
+                    />
+                  </Box>
+                </Box>
+              )}
+
+              {/* Land: Type + Plot Size */}
+              {filters.propertyType?.includes('land' as PropertyType) && (
+                <Box sx={{ mt: 2, p: 1.5, borderRadius: 2, backgroundColor: 'rgba(18,112,182,0.04)', border: '1px solid rgba(18,112,182,0.1)' }}>
+                  <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1 }}>
+                    Land Details
+                  </Typography>
+                  <FormControl fullWidth size="small">
+                    <InputLabel>Land Type</InputLabel>
+                    <Select
+                      value={filters.landType || ''}
+                      label="Land Type"
+                      onChange={(e) => onFilterChange({ ...filters, landType: e.target.value })}
+                    >
+                      <MenuItem value="">Any</MenuItem>
+                      {landTypes.map((type) => (
+                        <MenuItem key={type} value={type}>
+                          {type.charAt(0).toUpperCase() + type.slice(1)}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <Box sx={{ mt: 2 }}>
+                    <Typography variant="subtitle2" color="text.secondary" gutterBottom>
+                      Plot Size (sq.ft)
+                    </Typography>
+                    <Slider
+                      value={[filters.plotSize?.min || 500, filters.plotSize?.max || 50000]}
+                      onChange={(_, value) => {
+                        const [min, max] = value as number[];
+                        onFilterChange({ ...filters, plotSize: { min, max } });
+                      }}
+                      min={500}
+                      max={50000}
+                      step={500}
+                      valueLabelDisplay="auto"
+                    />
+                  </Box>
+                </Box>
+              )}
             </Box>
           )}
         </AccordionDetails>
@@ -334,7 +503,7 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
 
       {/* Budget Accordion */}
       <Accordion
-        expanded={expanded === 'panel2'}
+        expanded={expandedPanels.has('panel2')}
         onChange={handleAccordionChange('panel2')}
         elevation={0}
         sx={{ '&:before': { display: 'none' } }}
@@ -376,251 +545,41 @@ export default function PropertyFiltersComponent({ filters, onFilterChange, onRe
         </AccordionDetails>
       </Accordion>
 
-      {/* Area Accordion */}
+      {/* Area Accordion - Dynamic based on property category */}
       <Accordion
-        expanded={expanded === 'panel3'}
+        expanded={expandedPanels.has('panel3')}
         onChange={handleAccordionChange('panel3')}
         elevation={0}
         sx={{ '&:before': { display: 'none' } }}
       >
         <AccordionSummary expandIcon={<ExpandMore />}>
-          <Typography fontWeight={500}>Area (sq.ft)</Typography>
+          <Typography fontWeight={500}>{areaConfig.label}</Typography>
         </AccordionSummary>
         <AccordionDetails>
           <Box sx={{ px: 1 }}>
             <Slider
-              value={[filters.area?.min || 200, filters.area?.max || 10000]}
+              value={[filters.area?.min || areaConfig.min, filters.area?.max || areaConfig.max]}
               onChange={(_, value) => {
                 const [min, max] = value as number[];
                 onFilterChange({ ...filters, area: { min, max } });
               }}
-              min={200}
-              max={10000}
-              step={100}
+              min={areaConfig.min}
+              max={areaConfig.max}
+              step={areaConfig.step}
               valueLabelDisplay="auto"
+              valueLabelFormat={(v) => `${v.toLocaleString('en-IN')} ${areaConfig.unit}`}
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
               <Typography variant="caption" color="text.secondary">
-                200 sqft
+                {areaConfig.min.toLocaleString('en-IN')} {areaConfig.unit}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                10,000 sqft
+                {areaConfig.max.toLocaleString('en-IN')} {areaConfig.unit}
               </Typography>
             </Box>
           </Box>
         </AccordionDetails>
       </Accordion>
-
-      {/* Flat-specific filters */}
-      <AnimatePresence>
-        {filters.propertyType?.includes('flat') && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Accordion
-              expanded={expanded === 'panel4'}
-              onChange={handleAccordionChange('panel4')}
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography fontWeight={500}>BHK Type</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                  {bhkOptions.map((bhk) => (
-                    <Chip
-                      key={bhk}
-                      label={bhk.toUpperCase()}
-                      onClick={() => handleBhkChange(bhk)}
-                      variant={filters.bhkType?.includes(bhk) ? 'filled' : 'outlined'}
-                      color={filters.bhkType?.includes(bhk) ? 'primary' : 'default'}
-                      sx={{ cursor: 'pointer' }}
-                    />
-                  ))}
-                </Box>
-              </AccordionDetails>
-            </Accordion>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* House-specific filters */}
-      <AnimatePresence>
-        {filters.propertyType?.includes('house') && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Accordion
-              expanded={expanded === 'panel5'}
-              onChange={handleAccordionChange('panel5')}
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography fontWeight={500}>Number of Storeys</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Storeys</InputLabel>
-                  <Select
-                    value={filters.storeys || ''}
-                    label="Storeys"
-                    onChange={(e) => onFilterChange({ ...filters, storeys: e.target.value as number })}
-                  >
-                    <MenuItem value="">Any</MenuItem>
-                    {storeysOptions.map((s) => (
-                      <MenuItem key={s} value={s}>{s} Storey{s > 1 ? 's' : ''}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </AccordionDetails>
-            </Accordion>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Villa-specific filters */}
-      <AnimatePresence>
-        {filters.propertyType?.includes('villa') && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Accordion
-              expanded={expanded === 'panel6'}
-              onChange={handleAccordionChange('panel6')}
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography fontWeight={500}>Villa Amenities</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={filters.hasSwimmingPool || false}
-                      onChange={(e) => onFilterChange({ ...filters, hasSwimmingPool: e.target.checked })}
-                    />
-                  }
-                  label="Swimming Pool"
-                />
-              </AccordionDetails>
-            </Accordion>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Farmhouse-specific filters */}
-      <AnimatePresence>
-        {filters.propertyType?.includes('farmhouse') && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Accordion
-              expanded={expanded === 'panel7'}
-              onChange={handleAccordionChange('panel7')}
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography fontWeight={500}>Farmhouse Features</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={filters.hasOrchard || false}
-                        onChange={(e) => onFilterChange({ ...filters, hasOrchard: e.target.checked })}
-                      />
-                    }
-                    label="Has Orchard"
-                  />
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={filters.hasPond || false}
-                        onChange={(e) => onFilterChange({ ...filters, hasPond: e.target.checked })}
-                      />
-                    }
-                    label="Has Pond"
-                  />
-                </Box>
-              </AccordionDetails>
-            </Accordion>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Land-specific filters */}
-      <AnimatePresence>
-        {filters.propertyType?.includes('land') && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Accordion
-              expanded={expanded === 'panel8'}
-              onChange={handleAccordionChange('panel8')}
-              elevation={0}
-              sx={{ '&:before': { display: 'none' } }}
-            >
-              <AccordionSummary expandIcon={<ExpandMore />}>
-                <Typography fontWeight={500}>Land Type</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <FormControl fullWidth size="small">
-                  <InputLabel>Land Type</InputLabel>
-                  <Select
-                    value={filters.landType || ''}
-                    label="Land Type"
-                    onChange={(e) => onFilterChange({ ...filters, landType: e.target.value })}
-                  >
-                    <MenuItem value="">Any</MenuItem>
-                    {landTypes.map((type) => (
-                      <MenuItem key={type} value={type}>
-                        {type.charAt(0).toUpperCase() + type.slice(1)}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-
-                <Box sx={{ mt: 2 }}>
-                  <Typography variant="subtitle2" color="text.secondary" gutterBottom>
-                    Plot Size (sq.ft)
-                  </Typography>
-                  <Slider
-                    value={[filters.plotSize?.min || 500, filters.plotSize?.max || 50000]}
-                    onChange={(_, value) => {
-                      const [min, max] = value as number[];
-                      onFilterChange({ ...filters, plotSize: { min, max } });
-                    }}
-                    min={500}
-                    max={50000}
-                    step={500}
-                    valueLabelDisplay="auto"
-                  />
-                </Box>
-              </AccordionDetails>
-            </Accordion>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Ready to Move Filter */}
       <Box sx={{ mt: 2 }}>

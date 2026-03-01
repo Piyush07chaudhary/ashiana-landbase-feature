@@ -32,7 +32,7 @@ export default function EMICalculator({ open, onClose }: EMICalculatorProps) {
   const emiDetails = useMemo(() => {
     const monthlyRate = interestRate / 12 / 100;
     const months = duration * 12;
-    
+
     if (monthlyRate === 0) {
       const emi = principal / months;
       return {
@@ -42,9 +42,9 @@ export default function EMICalculator({ open, onClose }: EMICalculatorProps) {
       };
     }
 
-    const emi = principal * monthlyRate * Math.pow(1 + monthlyRate, months) / 
-                (Math.pow(1 + monthlyRate, months) - 1);
-    
+    const emi = principal * monthlyRate * Math.pow(1 + monthlyRate, months) /
+      (Math.pow(1 + monthlyRate, months) - 1);
+
     const totalPayment = emi * months;
     const totalInterest = totalPayment - principal;
 
@@ -82,7 +82,7 @@ export default function EMICalculator({ open, onClose }: EMICalculatorProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+          background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
           color: 'white',
         }}
       >
@@ -226,7 +226,7 @@ export default function EMICalculator({ open, onClose }: EMICalculatorProps) {
                     variant="h3"
                     sx={{
                       fontWeight: 700,
-                      background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                      background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                       backgroundClip: 'text',
                       WebkitBackgroundClip: 'text',
                       WebkitTextFillColor: 'transparent',

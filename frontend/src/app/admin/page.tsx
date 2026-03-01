@@ -129,7 +129,7 @@ export default function AdminPage() {
               sx={{
                 fontWeight: 700,
                 mb: 1,
-                background: 'linear-gradient(135deg, #B06500 0%, #DAA520 100%)',
+                background: 'linear-gradient(135deg, #1270b6 0%, #707a96 100%)',
                 backgroundClip: 'text',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
@@ -253,6 +253,7 @@ export default function AdminPage() {
                           <TableCell>Type</TableCell>
                           <TableCell>Listing</TableCell>
                           <TableCell>Price</TableCell>
+                          <TableCell>Size</TableCell>
                           <TableCell>Location</TableCell>
                           <TableCell>Status</TableCell>
                           <TableCell align="right">Actions</TableCell>
@@ -281,6 +282,7 @@ export default function AdminPage() {
                               />
                             </TableCell>
                             <TableCell>{formatPrice(property.price)}</TableCell>
+                            <TableCell>{property.area.toLocaleString('en-IN')} {property.areaUnit}</TableCell>
                             <TableCell>{property.city}</TableCell>
                             <TableCell>
                               <Chip

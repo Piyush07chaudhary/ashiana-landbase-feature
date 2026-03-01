@@ -116,6 +116,8 @@ export interface PropertyFilters {
   propertyType?: PropertyType[];
   listingType?: ListingType;
   location?: string;
+  // Category filter (Residential / Commercial / Industrial)
+  category?: string;
   // Flat specific
   bhkType?: string[];
   // House specific
